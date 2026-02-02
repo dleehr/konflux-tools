@@ -21,8 +21,8 @@ In your directory containing `rpms.in.yaml`:
 ```
 podman run \
   -e GIT_SSL_NO_VERIFY=true \
-  -v $PWD:/data \
-  -v $HOME/.config/containers/auth.json:/root/.config/containers/auth.json:ro \
+  -v $PWD:/data:Z \
+  -v $HOME/.config/containers/auth.json:/root/.config/containers/auth.json:ro,Z \
   rpm-lockfile-prototype:latest  \
   --image registry.redhat.io/ubi9/ubi-minimal:latest \
   /data/rpms.in.yaml \
@@ -35,6 +35,7 @@ podman run \
   - Obviously there is low-hanging fruit here to improve this.
 - `-v $PWD:/data` to mount the directory containing `rpms.in.yaml` into the container at a known location
 -  `-v $HOME/.config/containers/auth.json:/root/.config/containers/auth.json:ro` so that `skopeo` inside the container is authenticated to `registry.redhat.io` (Run `podman login registry.redhat.io` for this)
+    - if the file `-v $HOME/.config/containers/auth.json` does not exist even after you run `podman login registry.redhat.io` you can try copying from docker with: `cp ~/.docker/config.json ~/.config/containers/auth.json` but double check that the json contains only `auths` entry.
 - `rpm-lockfile-prototype:latest` the image for podman to run
 - `--image registry.redhat.io/ubi9/ubi-minimal:latest`: The image to **process**.
   - `rpm-lockfile-prototype` will use this image here as the base when it decides what RPMs to pull in, so a `ubi-minimal` image is probably the right choice.
